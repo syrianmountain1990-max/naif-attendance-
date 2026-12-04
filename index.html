@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <style>
-:root{--primary:#0f766e;--primary-dark:#115e59;--accent:#f59e0b;--danger:#dc2626;--success:#16a34a;--bg:#f1f5f9;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b}
+:root{--primary:#0f766e;--primary-dark:#115e59;--accent:#f59e0b;--danger:#dc2626;--success:#16a34a;--purple:#8b5cf6;--bg:#f1f5f9;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b}
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px;font-size:14px}
 header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:18px 15px;text-align:center;position:sticky;top:0;z-index:50;box-shadow:0 3px 12px rgba(0,0,0,.15)}
@@ -20,8 +20,9 @@ header p{margin:4px 0 0;font-size:12px;opacity:.9}
 .summary .box.warn{border-top-color:var(--accent)}
 .summary .box.danger{border-top-color:var(--danger)}
 .summary .box.success{border-top-color:var(--success)}
+.summary .box.purple{border-top-color:var(--purple)}
 .summary span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
-.summary b{font-size:17px;color:var(--primary-dark)}
+.summary b{font-size:16px;color:var(--primary-dark)}
 .toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .btn{flex:1;padding:11px;border:none;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer;color:#fff;background:var(--primary)}
 .btn:active{transform:scale(.97)}
@@ -31,13 +32,13 @@ header p{margin:4px 0 0;font-size:12px;opacity:.9}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
 th{background:var(--primary);color:#fff;padding:9px 4px;font-size:11px}
 td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
-tr.friday{background:#fef3c7}
+tr.friday{background:#f3e8ff}
 tr.absent{background:#fee2e2}
 tr.today{background:#ccfbf1;font-weight:bold}
 .status{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:bold}
 .status.present{background:#dcfce7;color:#166534}
 .status.absent{background:#fecaca;color:#991b1b}
-.status.friday{background:#fde68a;color:#92400e}
+.status.friday{background:#e9d5ff;color:#6b21a8}
 .status.empty{background:#f1f5f9;color:#94a3b8}
 .edit-btn{background:transparent;border:none;font-size:16px;cursor:pointer;color:var(--primary)}
 .field{margin-bottom:10px}
@@ -77,13 +78,19 @@ tr.today{background:#ccfbf1;font-weight:bold}
 
   <div id="penaltyAlert" class="alert-box"></div>
 
+  <!-- الخانات المطلوبة -->
   <div class="summary">
     <div class="box"><span>أيام الدوام</span><b id="sumDays">0</b></div>
     <div class="box"><span>ساعات العمل الصباحي</span><b id="sumHours">0</b></div>
     <div class="box warn"><span>ساعات الدوبال</span><b id="sumOt">0</b></div>
-    <div class="box success"><span>الراتب المستحق</span><b id="sumPay">0</b></div>
     <div class="box danger"><span>أيام الغياب</span><b id="sumAbs">0</b></div>
     <div class="box danger"><span>إجمالي الخصم</span><b id="sumDed">0</b></div>
+    
+    <!-- الخانات الجديدة -->
+    <div class="box success"><span>راتب ساعات الصباحي</span><b id="sumMorningPay">0</b></div>
+    <div class="box purple"><span>راتب ساعات الدوبال</span><b id="sumOtPay">0</b></div>
+    <div class="box" style="border-top-color:#0ea5e9;"><span>مكافآت</span><b id="sumBonus">0</b></div>
+    <div class="box" style="border-top-color:#111827;"><span>مجموع الراتب</span><b id="sumTotal">0</b></div>
   </div>
 
   <div class="toolbar">
@@ -120,6 +127,7 @@ tr.today{background:#ccfbf1;font-weight:bold}
         <div style="display:flex; align-items:center; gap:5px;"><input type="number" id="sFriOtFactor" value="2" step="0.1"><span>ساعة</span></div>
       </div>
     </div>
+    <div class="field"><label>مكافآت إضافية (ل.س)</label><input type="number" id="sBonus" value="0"></div>
     <div class="field" style="margin-top:15px; border-top:1px solid #eee; padding-top:10px;">
       <button class="btn ghost" onclick="openDetails()">📄 تفاصيل وتعليمات إدارية</button>
     </div>
@@ -187,8 +195,8 @@ tr.today{background:#ccfbf1;font-weight:bold}
 </div>
 
 <script>
-const DEFAULT_SET = { salary:2000000, workDays:30, workHours:240, morningRate:8333.33, otRate:5000, otFactor:1.5, friOtFactor:2 };
-const SKEY = 'naif_shop_settings_v2';
+const DEFAULT_SET = { salary:2000000, workDays:30, workHours:240, morningRate:8333.33, otRate:5000, otFactor:1.5, friOtFactor:2, bonus:0 };
+const SKEY = 'naif_shop_settings_v3';
 let settings = JSON.parse(localStorage.getItem(SKEY) || 'null') || {...DEFAULT_SET};
 let allMonths = JSON.parse(localStorage.getItem('naif_all_months') || '{}');
 let currentMonth = '';
@@ -227,23 +235,23 @@ function addNewMonth() {
 
 function calcDay(dateStr, rec){
   const isFriday = new Date(dateStr).getDay() === 5;
-  if (!rec || !rec.status) return 0;
-  if (rec.status === 'absent') return 0;
+  if (!rec || !rec.status) return { base:0, ot:0, total:0 };
+  if (rec.status === 'absent') return { base:0, ot:0, total:0 };
   
   let basePay = 0;
   let otPay = 0;
 
   if (isFriday) {
-    // في الجمعة، أي ساعات عمل صباحي أو دوبال تحسب بمعامل دوبال الجمعة
+    // في الجمعة كل الساعات تُحسب دوبال (سواء صباحي أو دوبال)
     let totalHours = (rec.hours || 0) + (rec.ot || 0);
-    if(totalHours === 0) totalHours = 8; // افتراضي
+    if(totalHours === 0) totalHours = 8; 
     otPay = totalHours * settings.otRate * settings.friOtFactor;
   } else {
     basePay = (rec.hours || 0) * settings.morningRate;
     otPay = (rec.ot || 0) * settings.otRate * settings.otFactor;
   }
   
-  return basePay + otPay;
+  return { base: basePay, ot: otPay, total: basePay + otPay };
 }
 
 function weeklyAbsencePenalty(monthData){
@@ -268,47 +276,70 @@ function render(){
   const tbody = document.querySelector('#tbl tbody'); tbody.innerHTML = '';
   const year = parseInt(currentMonth.split('-')[0]); const month = parseInt(currentMonth.split('-')[1]);
   const daysInMonth = new Date(year, month, 0).getDate();
-  let totalDays=0, totalMorningHrs=0, totalOtHrs=0, totalPay=0, totalAbs=0;
+  
+  let totalDays=0, totalMorningHrs=0, totalOtHrs=0, totalAbs=0;
+  let totalBasePay=0, totalOtPay=0;
 
   for (let i=1; i<=daysInMonth; i++) {
     const iso = `${year}-${String(month).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
     const rec = monthData[iso] || {};
     const dt = new Date(iso); const dayName = AR_DAYS[dt.getDay()]; const isFriday = dt.getDay() === 5;
-    const dayPay = calcDay(iso, rec);
+    
+    const { base, ot, total } = calcDay(iso, rec);
     
     let statusTxt = '', statusCls = '';
     if (!rec.status) { statusTxt = '-'; statusCls = 'empty'; }
     else if (rec.status === 'absent') { statusTxt = 'غياب'; statusCls = 'absent'; totalAbs++; }
     else { statusTxt = 'حضور'; statusCls = 'present'; totalDays++; }
 
+    // حساب الساعات المعروضة والمجمعة
+    let displayMorning = 0;
+    let displayOt = 0;
+
     if (rec.status && rec.status !== 'absent') {
-        totalMorningHrs += (rec.hours || 0);
-        totalOtHrs += (rec.ot || 0);
+        if (isFriday) {
+            // الجمعة: كل شيء دوبال
+            displayMorning = 0;
+            displayOt = (rec.hours || 0) + (rec.ot || 0);
+            if(displayOt === 0) displayOt = 8;
+        } else {
+            displayMorning = rec.hours || 0;
+            displayOt = rec.ot || 0;
+        }
     }
-    totalPay += dayPay;
+
+    totalMorningHrs += displayMorning;
+    totalOtHrs += displayOt;
+    totalBasePay += base;
+    totalOtPay += ot;
 
     const tr = document.createElement('tr');
     if (isFriday) tr.className = 'friday'; else if (rec.status === 'absent') tr.className = 'absent';
     let colleaguesStr = rec.colleagues ? `<span title="${rec.colleagues}">👥</span>` : '';
     
-    tr.innerHTML = `<td>${dayName}</td><td>${iso}</td><td><span class="status ${statusCls}">${statusTxt}</span></td><td>${rec.hours || '-'}</td><td>${rec.ot || '-'}</td><td>${dayPay > 0 ? dayPay.toFixed(0) : '0'}</td><td>${colleaguesStr}</td><td><button class="edit-btn" onclick="editDay('${iso}')">✏️</button></td>`;
+    tr.innerHTML = `<td>${dayName}</td><td>${iso}</td><td><span class="status ${statusCls}">${statusTxt}</span></td><td>${displayMorning > 0 ? displayMorning : '-'}</td><td>${displayOt > 0 ? displayOt : '-'}</td><td>${total > 0 ? total.toFixed(0) : '0'}</td><td>${colleaguesStr}</td><td><button class="edit-btn" onclick="editDay('${iso}')">✏️</button></td>`;
     tbody.appendChild(tr);
   }
   
   const { penalty, hasPenalty } = weeklyAbsencePenalty(monthData);
-  const finalSalary = Math.max(0, totalPay - penalty);
+  const totalSalaryBeforeDeduction = totalBasePay + totalOtPay;
+  const finalSalary = Math.max(0, totalSalaryBeforeDeduction + settings.bonus - penalty);
   
   document.getElementById('sumDays').textContent = totalDays;
   document.getElementById('sumHours').textContent = totalMorningHrs;
   document.getElementById('sumOt').textContent = totalOtHrs;
-  document.getElementById('sumPay').textContent = finalSalary.toFixed(0);
   document.getElementById('sumAbs').textContent = totalAbs;
   document.getElementById('sumDed').textContent = penalty.toFixed(0);
+  
+  document.getElementById('sumMorningPay').textContent = totalBasePay.toFixed(0);
+  document.getElementById('sumOtPay').textContent = totalOtPay.toFixed(0);
+  document.getElementById('sumBonus').textContent = settings.bonus.toFixed(0);
+  document.getElementById('sumTotal').textContent = finalSalary.toFixed(0);
 
   const alertBox = document.getElementById('penaltyAlert');
   if (hasPenalty) {
       alertBox.style.display = 'block';
-      alertBox.innerHTML = `⚠️ <b>تنبيه بخصوص الراتب:</b> لقد قمت بتسجيل غياب ليومين في نفس الأسبوع، وبناءً على التعليمات الإدارية، تم خصم أجر يومي الغياب <b>بالإضافة إلى</b> خصم أجر يوم الجمعة (لأنها تعتبر عطلة مدفوعة مشروطة).`;
+      alertBox.innerHTML = `⚠️ <b>تنبيه بخصوص الراتب:</b> لقد قمت بتسجيل غياب ليومين في نفس الأسبوع، وبناءً على التعليمات الإدارية، تم خصم أجر يومي الغياب <b>بالإضافة إلى</b> خصم أجر يوم الجمعة.`;
   } else {
       alertBox.style.display = 'none';
   }
@@ -333,20 +364,19 @@ function editDay(d) { openDayModal(d); }
 function saveDay(){
   const d = mDate.value; if (!d) return toast('اختر التاريخ');
   const status = mStatus.value; if (!status) return toast('اختر الحالة أولاً');
-  const isFriday = new Date(d).getDay() === 5;
   
-  // إذا كان يوم جمعة والحالة حضور، نعتبر الساعات الصباحية أو الدوبال كلها محسوبة بمعامل الجمعة
+  // حفظ البيانات كما هي مدخلة
   allMonths[currentMonth][d] = { 
       status: status, 
       hours: (status !== 'absent') ? (+mHours.value || 0) : 0, 
-      ot: (status === 'present_ot' || isFriday) ? (+mOt.value || (isFriday ? 8 : 0)) : 0, 
+      ot: (status !== 'absent') ? (+mOt.value || 0) : 0, 
       colleagues: mColleagues.value.trim() 
   };
   saveData(); closeModal('dayModal'); render(); toast('✅ تم الحفظ');
 }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 function openSettings(){
-  sSalary.value = settings.salary; sDays.value = settings.workDays; sHours.value = settings.workHours; sMorningRate.value = settings.morningRate; sOtRate.value = settings.otRate; sOtFactor.value = settings.otFactor; sFriOtFactor.value = settings.friOtFactor;
+  sSalary.value = settings.salary; sDays.value = settings.workDays; sHours.value = settings.workHours; sMorningRate.value = settings.morningRate; sOtRate.value = settings.otRate; sOtFactor.value = settings.otFactor; sFriOtFactor.value = settings.friOtFactor; sBonus.value = settings.bonus;
   document.getElementById('setModal').classList.add('open');
 }
 function saveSettings(){
@@ -357,7 +387,8 @@ function saveSettings(){
       morningRate: +sMorningRate.value || 8333.33, 
       otRate: +sOtRate.value || 5000, 
       otFactor: +sOtFactor.value || 1.5, 
-      friOtFactor: +sFriOtFactor.value || 2 
+      friOtFactor: +sFriOtFactor.value || 2,
+      bonus: +sBonus.value || 0
   };
   saveSet(); closeModal('setModal'); render(); toast('⚙️ تم الحفظ');
 }
