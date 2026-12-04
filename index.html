@@ -110,7 +110,11 @@ tr.absent{background:#fee2e2}
     </div>
     <div class="row2">
       <div class="field"><label>أجر ساعة الصباحي (ل.س)</label><input type="number" id="sMorningRate" step="any"></div>
-      <div class="field"><label>أجر يوم الجمعة (ل.س)</label><input type="number" id="sFridayPay" step="any"></div>
+      <div class="field"><label>أجر يوم الجمعة الشامل (ل.س)</label><input type="number" id="sFridayPay" step="any"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>ساعات صباحي الجمعة القياسية</label><input type="number" id="sFriStdMorning" step="0.5"></div>
+      <div class="field"><label>ساعات دوبال الجمعة القياسية</label><input type="number" id="sFriStdOt" step="0.5"></div>
     </div>
     <div class="field"><label>أجر ساعة الدوبال (ل.س)</label><input type="number" id="sOtRate" step="any"></div>
     <div class="row2">
@@ -137,9 +141,9 @@ tr.absent{background:#fee2e2}
   <div class="box">
     <h3>📄 التعليمات الإدارية</h3>
     <div style="font-size:13px; line-height:1.6; color:#333;">
-      <p><b>1. حساب الأجر:</b> يُقسم الراتب الشهري (2,000,000 ل.س) على 240 ساعة (30 يوماً) لاستخراج أجر الساعة الصباحية.</p>
-      <p><b>2. يوم الجمعة:</b> يظهر دوامه الصباحي في خانة الصباحي ويُحتسب ضمن خانة الدوبال، وأجره الأساسي 250,000 ل.س، وتُحسب ساعات الدوبال بمعامل الساعة ونصف (1.5).</p>
-      <p><b>3. الدوبال:</b> كل ساعة دوبال تُحتسب بـ 1.5 ساعة وتُضرب بأجر ساعة الدوبال (5,000 ل.س).</p>
+      <p><b>1. حساب الأجر:</b> يُقسم الراتب الشهري (2,000,000 ل.س) على 240 ساعة (30 يوماً) لاستخراج أجر الساعة.</p>
+      <p><b>2. يوم الجمعة:</b> أجر الجمعة (250,000 ل.س) يشمل الصباحي والدوبال معاً، ويُخصم أجر أي ساعات ناقصة عن المحدد؛ وتظهر ساعات الصباحي في الجدول وتُحتسب ضمن الدوبال.</p>
+      <p><b>3. الدوبال:</b> كل ساعة دوبال تُحتسب بالمعامل المحدد (1.5 افتراضياً).</p>
       <p><b>4. الخصم:</b> في حال غياب يومين أو أكثر في نفس الأسبوع، يُخصم أجر أيام الغياب بالإضافة إلى أجر يوم الجمعة.</p>
     </div>
     <div class="toolbar" style="margin-top:15px;">
@@ -194,12 +198,14 @@ const DEFAULT_SET = {
   workHours: 240,
   morningRate: 2000000 / 240,
   fridayPay: 250000,
+  friStdMorning: 8,
+  friStdOt: 0,
   otRate: 5000,
   otFactor: 1.5,
   friOtFactor: 1.5,
   bonus: 0
 };
-const SKEY = 'naif_shop_settings_v4';
+const SKEY = 'naif_shop_settings_v5';
 let settings = Object.assign({}, DEFAULT_SET, JSON.parse(localStorage.getItem(SKEY) || 'null') || {});
 let allMonths = JSON.parse(localStorage.getItem('naif_all_months') || '{}');
 let currentMonth = '';
@@ -222,6 +228,9 @@ function toast(m) {
 }
 function getDailyRate() {
   return settings.workDays > 0 ? (settings.salary / settings.workDays) : 0;
+}
+function getHourRate() {
+  return settings.workHours > 0 ? (settings.salary / settings.workHours) : (Number(settings.morningRate) || 0);
 }
 
 function initMonths() {
@@ -277,14 +286,17 @@ function calcDay(isoStr, rec) {
   const otHrs = Number(rec.ot) || 0;
 
   if (isFriday) {
-    // الجمعة: أجر الجمعة الأساسي (250,000) + الدوبال بمعامل الجمعة (1.5 افتراضياً)
-    const hasWork = (morningHrs > 0 || otHrs > 0 || rec.status === 'present' || rec.status === 'present_ot');
-    const basePay = hasWork ? settings.fridayPay : 0;
-    const otPay = otHrs * settings.friOtFactor * settings.otRate;
-    return { base: basePay, ot: otPay, total: basePay + otPay };
+    // أجر الجمعة شامل للصباحي والدوبال معاً، ويُخصم أجر الساعات الناقصة فقط
+    const stdMorning = Number(settings.friStdMorning) || 0;
+    const stdOt = Number(settings.friStdOt) || 0;
+    const missingMorning = Math.max(0, stdMorning - morningHrs);
+    const missingOt = Math.max(0, stdOt - otHrs);
+    const missingDeduction = (missingMorning + missingOt) * getHourRate();
+    const fridayNet = Math.max(0, (Number(settings.fridayPay) || 0) - missingDeduction);
+    return { base: fridayNet, ot: 0, total: fridayNet };
   } else {
-    const basePay = morningHrs * settings.morningRate;
-    const otPay = otHrs * settings.otFactor * settings.otRate;
+    const basePay = morningHrs * (Number(settings.morningRate) || 0);
+    const otPay = otHrs * (Number(settings.otFactor) || 0) * (Number(settings.otRate) || 0);
     return { base: basePay, ot: otPay, total: basePay + otPay };
   }
 }
@@ -294,7 +306,7 @@ function weeklyAbsencePenalty(monthData) {
   Object.entries(monthData).forEach(([d, r]) => {
     if (r && r.status === 'absent') {
       const dt = parseLocalDate(d);
-      const offset = (dt.getDay() + 1) % 7; // السبت = 0
+      const offset = (dt.getDay() + 1) % 7;
       const weekStart = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - offset);
       const key = `${weekStart.getFullYear()}-${String(weekStart.getMonth() + 1).padStart(2, '0')}-${String(weekStart.getDate()).padStart(2, '0')}`;
       groups[key] = (groups[key] || 0) + 1;
@@ -305,7 +317,6 @@ function weeklyAbsencePenalty(monthData) {
   const dailyRate = getDailyRate();
   Object.values(groups).forEach(n => {
     if (n >= 2) {
-      // خصم أجر أيام الغياب + أجر يوم الجمعة
       penalty += (n * dailyRate) + dailyRate;
     }
   });
@@ -356,7 +367,6 @@ function render() {
     let displayOt = 0;
 
     if (isFriday) {
-      // يظهر عدد ساعات الدوام الصباحي ليوم الجمعة في الجدول، ويُحسب مع الدوبال وليس الصباحي
       displayMorning = morningHrs;
       displayOt = otHrs;
       totalOtHrs += morningHrs + otHrs;
@@ -477,6 +487,8 @@ function openSettings() {
   document.getElementById('sHours').value = settings.workHours;
   document.getElementById('sMorningRate').value = settings.morningRate;
   document.getElementById('sFridayPay').value = settings.fridayPay;
+  document.getElementById('sFriStdMorning').value = settings.friStdMorning;
+  document.getElementById('sFriStdOt').value = settings.friStdOt;
   document.getElementById('sOtRate').value = settings.otRate;
   document.getElementById('sOtFactor').value = settings.otFactor;
   document.getElementById('sFriOtFactor').value = settings.friOtFactor;
@@ -491,6 +503,8 @@ function saveSettings() {
     workHours: Number(document.getElementById('sHours').value) || 240,
     morningRate: Number(document.getElementById('sMorningRate').value) || 0,
     fridayPay: Number(document.getElementById('sFridayPay').value) || 0,
+    friStdMorning: Number(document.getElementById('sFriStdMorning').value) || 0,
+    friStdOt: Number(document.getElementById('sFriStdOt').value) || 0,
     otRate: Number(document.getElementById('sOtRate').value) || 0,
     otFactor: Number(document.getElementById('sOtFactor').value) || 0,
     friOtFactor: Number(document.getElementById('sFriOtFactor').value) || 0,
