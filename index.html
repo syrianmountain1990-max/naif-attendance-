@@ -103,8 +103,8 @@ tr.today{background:#ccfbf1;font-weight:bold}
     <h3>⚙️ الإعدادات المالية</h3>
     <div class="field"><label>الراتب الشهري (ل.س)</label><input type="number" id="sSalary" value="2000000"></div>
     <div class="row2">
-      <div class="field"><label>أيام الشهر المعيارية</label><input type="number" id="sDays" value="30"></div>
-      <div class="field"><label>ساعات الشهر المعيارية</label><input type="number" id="sHours" value="240"></div>
+      <div class="field"><label>أيام الشهر</label><input type="number" id="sDays" value="30"></div>
+      <div class="field"><label>ساعات الشهر</label><input type="number" id="sHours" value="240"></div>
     </div>
     <div class="field"><label>أجر ساعة الدوبال (ل.س)</label><input type="number" id="sOtRate" value="5000"></div>
     <div class="row2">
@@ -112,11 +112,8 @@ tr.today{background:#ccfbf1;font-weight:bold}
       <div class="field"><label>معامل دوبال الجمعة</label><input type="number" id="sFriOtFactor" value="2" step="0.1"></div>
     </div>
     <div class="row2">
-      <div class="field"><label>معامل ساعة العمل الصباحي</label><input type="number" id="sMorningFactor" value="1" step="0.1"></div>
-      <div class="field"><label>معامل ساعات الدوام اليومي</label><input type="number" id="sDailyFactor" value="1" step="0.1"></div>
-    </div>
-    <div class="field checkbox">
-      <input type="checkbox" id="sFriPaid" checked><label for="sFriPaid">الجمعة مدفوعة الأجر</label>
+      <div class="field"><label>معامل العمل الصباحي</label><input type="number" id="sMorningFactor" value="1" step="0.1"></div>
+      <div class="field"><label>معامل الدوام اليومي</label><input type="number" id="sDailyFactor" value="1" step="0.1"></div>
     </div>
     <div class="field" style="margin-top:15px; border-top:1px solid #eee; padding-top:10px;">
       <button class="btn ghost" onclick="openDetails()">📄 تفاصيل وتعليمات إدارية</button>
@@ -130,16 +127,15 @@ tr.today{background:#ccfbf1;font-weight:bold}
 
 <div class="modal" id="detailsModal">
   <div class="box">
-    <h3>📄 التعليمات الإدارية والمالية</h3>
+    <h3>📄 التعليمات الإدارية</h3>
     <div style="font-size:13px; line-height:1.6; color:#333;">
-      <p><b>1. حساب الأجر الأساسي:</b> يُقسم الراتب الشهري على 240 ساعة (أو 30 يوماً) لاستخراج أجر الساعة الواحدة.</p>
-      <p><b>2. عطلة الجمعة:</b> تُحسب الجمعة عطلة مدفوعة الأجر في حال لم يتغيب الموظف يومين خلال نفس الأسبوع. في حال الغياب يومين، يُخصم أجر الجمعة.</p>
-      <p><b>3. الدوبال:</b> يُحسب أجر ساعة الدوبال بناءً على المعامل المحدد (1.5 للعادي، و2 للجمعة). ساعات العمل في يوم الجمعة تُضاف لحقل الدوبال.</p>
-      <p><b>4. الحضور والغياب:</b> يجب تحديد حالة كل يوم بدقة. في حال الغياب يُحسب اليوم كصفر أجر تلقائياً.</p>
-      <p><b>5. الزملاء:</b> يمكنك تسجيل أسماء الزملاء الحاضرين معك في كل يوم.</p>
+      <p><b>1. حساب الأجر:</b> يُقسم الراتب الشهري على 240 ساعة (30 يوماً) لاستخراج أجر الساعة.</p>
+      <p><b>2. الجمعة:</b> تُحسب عطلة مدفوعة الأجر إن لم يتغيب الموظف يومين بالأسبوع.</p>
+      <p><b>3. الدوبال:</b> يُحسب بمعامل 1.5 للعادي، و2 للجمعة. ساعات الجمعة تُضاف للدوبال.</p>
+      <p><b>4. الزملاء:</b> يمكنك تسجيل أسماء الزملاء الحاضرين معك.</p>
     </div>
     <div class="toolbar" style="margin-top:15px;">
-      <button class="btn" onclick="closeModal('detailsModal')">حسناً، فهمت</button>
+      <button class="btn" onclick="closeModal('detailsModal')">حسناً</button>
     </div>
   </div>
 </div>
@@ -149,32 +145,24 @@ tr.today{background:#ccfbf1;font-weight:bold}
     <h3>تسجيل يوم دوام</h3>
     <div class="field"><label>التاريخ</label><input type="date" id="mDate"></div>
     <div class="field">
-      <label>الحالة (اختر)</label>
+      <label>الحالة</label>
       <select id="mStatus" onchange="toggleDayFields()">
-        <option value="">-- اختر الحالة --</option>
-        <option value="present">حضور صباحي فقط</option>
-        <option value="present_ot">حضور صباحي + دوبال</option>
+        <option value="">-- اختر --</option>
+        <option value="present">حضور صباحي</option>
+        <option value="present_ot">حضور + دوبال</option>
         <option value="absent">غياب</option>
       </select>
     </div>
-    
     <div id="fieldsPresent" style="display:none;">
       <div class="field"><label>ساعات العمل الصباحي</label><input type="number" id="mHours" value="8" min="0" step="0.5"></div>
     </div>
-    
     <div id="fieldsOt" style="display:none;">
       <div class="field"><label>ساعات الدوبال</label><input type="number" id="mOt" value="0" min="0" step="0.5"></div>
     </div>
-
     <div class="field">
-      <label>أسماء الزملاء الحاضرين</label>
+      <label>أسماء الزملاء</label>
       <input type="text" id="mColleagues" placeholder="مثال: أحمد, محمد">
     </div>
-
-    <div class="field" style="display:none;" id="fieldAbsent">
-      <p style="color:#dc2626; font-size:12px;">سيتم احتساب اليوم كغياب.</p>
-    </div>
-
     <div class="toolbar" style="margin-top:15px;">
       <button class="btn" onclick="saveDay()">💾 حفظ</button>
       <button class="btn ghost" onclick="closeModal('dayModal')">إلغاء</button>
@@ -191,7 +179,7 @@ tr.today{background:#ccfbf1;font-weight:bold}
 </div>
 
 <script>
-const DEFAULT_SET = { salary:2000000, workDays:30, workHours:240, otRate:5000, otFactor:1.5, friOtFactor:2, morningFactor:1, dailyFactor:1, fridayPaid:true };
+const DEFAULT_SET = { salary:2000000, workDays:30, workHours:240, otRate:5000, otFactor:1.5, friOtFactor:2, morningFactor:1, dailyFactor:1 };
 const SKEY = 'naif_shop_settings';
 let settings = JSON.parse(localStorage.getItem(SKEY) || 'null') || {...DEFAULT_SET};
 let allMonths = JSON.parse(localStorage.getItem('naif_all_months') || '{}');
@@ -225,9 +213,9 @@ function addNewMonth() {
   if (newMonth && /^\d{4}-\d{2}$/.test(newMonth)) {
     if (!allMonths[newMonth]) {
       allMonths[newMonth] = {}; saveData(); currentMonth = newMonth;
-      initMonths(); render(); toast('تمت إضافة شهر جديد');
-    } else { toast('هذا الشهر موجود مسبقاً'); }
-  } else if (newMonth !== null) { alert("صيغة غير صحيحة"); }
+      initMonths(); render(); toast('تمت إضافة شهر');
+    } else { toast('موجود مسبقاً'); }
+  } else if (newMonth !== null) { alert("صيغة خاطئة"); }
 }
 
 function calcDay(dateStr, rec){
@@ -300,7 +288,6 @@ function toggleDayFields() {
   const val = document.getElementById('mStatus').value;
   document.getElementById('fieldsPresent').style.display = (val === 'present' || val === 'present_ot') ? 'block' : 'none';
   document.getElementById('fieldsOt').style.display = (val === 'present_ot') ? 'block' : 'none';
-  document.getElementById('fieldAbsent').style.display = (val === 'absent') ? 'block' : 'none';
 }
 function openDayModal(dateStr=null) {
   const m = document.getElementById('dayModal');
@@ -315,19 +302,19 @@ function openDayModal(dateStr=null) {
 function editDay(d) { openDayModal(d); }
 function saveDay(){
   const d = mDate.value; if (!d) return toast('اختر التاريخ');
-  const status = mStatus.value; if (!status) return toast('الرجاء اختيار الحالة أولاً');
+  const status = mStatus.value; if (!status) return toast('اختر الحالة أولاً');
   const isFriday = new Date(d).getDay() === 5;
   allMonths[currentMonth][d] = { status: status, hours: (status !== 'absent' && !isFriday) ? (+mHours.value || 0) : 0, ot: (status === 'present_ot' || isFriday) ? (+mOt.value || 8) : 0, colleagues: mColleagues.value.trim() };
   saveData(); closeModal('dayModal'); render(); toast('✅ تم الحفظ');
 }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 function openSettings(){
-  sSalary.value = settings.salary; sDays.value = settings.workDays; sHours.value = settings.workHours; sOtRate.value = settings.otRate; sOtFactor.value = settings.otFactor; sFriOtFactor.value = settings.friOtFactor; sMorningFactor.value = settings.morningFactor; sDailyFactor.value = settings.dailyFactor; sFriPaid.checked = settings.fridayPaid;
+  sSalary.value = settings.salary; sDays.value = settings.workDays; sHours.value = settings.workHours; sOtRate.value = settings.otRate; sOtFactor.value = settings.otFactor; sFriOtFactor.value = settings.friOtFactor; sMorningFactor.value = settings.morningFactor; sDailyFactor.value = settings.dailyFactor;
   document.getElementById('setModal').classList.add('open');
 }
 function saveSettings(){
-  settings = { salary: +sSalary.value || 2000000, workDays: +sDays.value || 30, workHours: +sHours.value || 240, otRate: +sOtRate.value || 5000, otFactor: +sOtFactor.value || 1.5, friOtFactor: +sFriOtFactor.value || 2, morningFactor: +sMorningFactor.value || 1, dailyFactor: +sDailyFactor.value || 1, fridayPaid: sFriPaid.checked };
-  saveSet(); closeModal('setModal'); render(); toast('⚙️ تم تحديث الإعدادات');
+  settings = { salary: +sSalary.value || 2000000, workDays: +sDays.value || 30, workHours: +sHours.value || 240, otRate: +sOtRate.value || 5000, otFactor: +sOtFactor.value || 1.5, friOtFactor: +sFriOtFactor.value || 2, morningFactor: +sMorningFactor.value || 1, dailyFactor: +sDailyFactor.value || 1 };
+  saveSet(); closeModal('setModal'); render(); toast('⚙️ تم الحفظ');
 }
 function openDetails() { closeModal('setModal'); document.getElementById('detailsModal').classList.add('open'); }
 function switchTab(t, btn){ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
